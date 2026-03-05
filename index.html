@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutripont – Prémium Magok</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --brand-green:#2f7d32;
+      --brand-brown:#7a4b1f;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#f7f5ef] via-[#fffdf8] to-[#eaf6ea] font-sans text-gray-800">
+
+  <!-- HEADER / LOGÓ -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-center p-3">
+      <!-- Logó: tedd a nutripont.png fájlt ugyanabba a mappába mint ez a HTML -->
+      <img src="nutripont.png" alt="Nutripont logó" class="h-24 md:h-28" />
+      <p class="text-sm md:text-base text-gray-600 mt-2 font-medium">
+        Rendelj gyorsan, sorban állás nélkül
+      </p>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="text-center py-12 px-4">
+    <h1 class="text-4xl md:text-5xl font-bold text-[var(--brand-brown)]">
+      Pisztácia, kesudió, magvak és aszalványok – rendelés csomagpontra
+    </h1>
+    <p class="mt-4 text-lg">🚗 Országos szállítás • 🪙 Kedvező árak • 🥜 Prémium minőség</p>
+    <a href="#products" class="inline-block mt-6 bg-[var(--brand-green)] text-white px-8 py-3 rounded-xl text-lg font-semibold hover:opacity-90">
+      Termékek megtekintése
+    </a>
+  </section>
+
+  <!-- TERMÉKEK -->
+<section class="max-w-7xl mx-auto px-4 pb-6">
+  <div class="max-w-md mx-auto">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="🔍 Termék keresése..."
+      class="w-full border p-3 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+    />
+  </div>
+</section>
+  <section class="max-w-7xl mx-auto grid md:grid-cols-3 lg:grid-cols-4 gap-6 px-4 pb-12" id="products"></section>
+
+  <!-- KOSÁR -->
+  <section class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 mb-10 border border-green-100">
+    <h2 class="text-2xl font-bold mb-4 text-[var(--brand-brown)]">🛒 Kosár</h2>
+    <div id="cart">A kosár üres.</div>
+  </section>
+
+<!-- OLDALSÓ KOSÁR (FELUGRÓ, SCROLL KÖVETŐ) -->
+<button id="cartFab" class="fixed bottom-5 right-5 z-[9998] rounded-2xl shadow-2xl bg-[var(--brand-green)] text-white px-4 py-3 flex items-center gap-3 hover:opacity-90">
+  <span class="text-xl">🛒</span>
+  <span class="font-semibold">Kosár</span>
+  <span id="cartFabCount" class="inline-flex items-center justify-center text-xs font-bold bg-white/20 px-2 py-1 rounded-lg">0</span>
+  <span id="cartFabTotal" class="text-sm font-semibold">0 Ft</span>
+</button>
+
+<div id="cartOverlay" class="fixed inset-0 z-[9997] bg-black/40 hidden"></div>
+
+<aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md z-[9999] bg-white shadow-2xl border-l border-green-100 translate-x-full transition-transform duration-300">
+  <div class="h-full flex flex-col">
+    <div class="p-4 border-b border-green-100 bg-green-50/70 flex items-center justify-between">
+      <div>
+        <div class="text-lg font-extrabold text-[var(--brand-brown)]">🛒 Kosár</div>
+        <div id="cartDrawerSub" class="text-xs text-gray-600">A kosár üres.</div>
+      </div>
+      <button id="closeCartDrawer" class="px-3 py-2 rounded-xl border border-gray-200 hover:bg-white font-semibold">Bezár</button>
+    </div>
+
+    <div id="cartDrawerBody" class="p-4 overflow-auto flex-1">A kosár üres.</div>
+
+    <div class="p-4 border-t border-gray-200">
+      <div class="flex items-center justify-between text-sm text-gray-700">
+        <span>Szállítás</span>
+        <span id="cartDrawerShip" class="font-semibold">—</span>
+      </div>
+      <div class="flex items-center justify-between mt-2">
+        <span class="text-sm text-gray-700">Fizetendő</span>
+        <span id="cartDrawerTotal" class="text-lg font-extrabold text-[var(--brand-brown)]">0 Ft</span>
+      </div>
+      <button id="goToCheckout" class="mt-3 w-full bg-[var(--brand-green)] text-white p-3 rounded-xl font-semibold hover:opacity-90">Tovább a rendeléshez</button>
+    </div>
+  </div>
+</aside>
+
+  <!-- RENDELÉS -->
+  <section class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-6 mb-16 border border-green-100">
+    <h2 class="text-2xl font-bold mb-4 text-[var(--brand-brown)]">📦 Rendelési adatok</h2>
+
+    <input id="name" class="w-full border p-3 rounded mb-3" placeholder="Név" required>
+    <input id="email" class="w-full border p-3 rounded mb-3" placeholder="Email cím" required>
+    <input id="phone" class="w-full border p-3 rounded mb-3" placeholder="Telefonszám" required>
+
+    <label class="block text-sm font-semibold text-gray-700 mb-1" for="address">Megjegyzés / irányítószám (opcionális)</label>
+    <textarea id="address" class="w-full border p-3 rounded mb-3" placeholder="(Csomagponthoz: irányítószám + város segít a keresésben)"></textarea>
+
+    <!-- CSOMAGPONT -->
+    <div class="mt-2 p-4 rounded-xl bg-green-50/60 border border-green-100">
+      <div class="font-semibold text-[var(--brand-brown)] mb-2">📍 Átvétel: Csomagpont / automata</div>
+
+      <div id="pointFields" class="mt-2">
+        <label class="block text-sm text-gray-600" for="carrier">Szolgáltató</label>
+        <select id="carrier" class="w-full border p-2 rounded mt-1">
+          <option value="packeta">Packeta / Z-Box</option>
+          <option value="foxpost">FOXPOST</option>
+          <option value="gls">GLS CsomagPont / Automata</option>
+          <option value="mpl">MPL PostaPont / Automata</option>
+          <option value="other">Más</option>
+        </select>
+
+        <label class="block text-sm text-gray-600 mt-3" for="pickupPoint">Csomagpont neve / azonosítója <span class="text-red-600">*</span></label>
+        <input id="pickupPoint" class="w-full border p-3 rounded mt-1" placeholder="Pl.: Miskolc Auchan Z-Box • #1234" />
+
+        <label class="block text-sm text-gray-600 mt-3" for="pickupPointAddress">Csomagpont címe (opcionális)</label>
+        <input id="pickupPointAddress" class="w-full border p-3 rounded mt-1" placeholder="Pl.: 3528 Miskolc, ..." />
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a id="mapLink" href="https://www.packeta.hu/atvevohelyek" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-green-200 bg-white hover:bg-green-50 text-sm font-semibold">
+            Packeta / Z-Box térkép megnyitása
+          </a>
+
+          <button
+            id="openPointSelector"
+            type="button"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-green-200 bg-green-100 hover:bg-green-200 text-sm font-semibold">
+            📍 Csomagpont kiválasztása térképen
+          </button>
+
+          <span class="text-xs text-gray-500 self-center">Tipp: nyisd meg a térképet, válaszd ki a pontot, majd másold ide a nevét/azonosítóját.</span>
+        </div>
+
+        <div class="mt-2 text-xs text-gray-600">
+          <span class="font-semibold">Megjegyzés:</span> automata esetén jellemzően <span class="font-semibold">kártyás fizetés</span> van. Átvételi pontnál (bolt/pult) gyakran van készpénz is.
+        </div>
+
+        <div id="deliveryHint" class="mt-3 text-xs text-gray-600"></div>
+      </div>
+    </div>
+
+    <!-- FIZETÉSI MÓD -->
+   <div class="mt-4">
+  <div class="font-semibold text-[var(--brand-brown)] mb-2">💳 Fizetési mód</div>
+
+  <div class="flex flex-col gap-2">
+
+    <label class="flex items-center gap-2">
+      <input type="radio" name="paymentMethod" value="transfer" class="h-4 w-4" checked>
+      <span class="text-xl">🏦</span>
+      <span>Előre utalás (banki átutalás)</span>
+    </label>
+
+    <label class="flex items-center gap-2">
+      <input type="radio" name="paymentMethod" value="cod" class="h-4 w-4">
+      <span class="text-xl">💵</span>
+      <span>Utánvét (fizetés átvételkor)</span>
+    </label>
+
+    <label class="flex items-center gap-2">
+      <input type="radio" name="paymentMethod" value="card" id="cardPayment" class="h-4 w-4">
+      <span class="text-xl">💳</span>
+      <span>Bankkártya (online fizetés)</span>
+    </label>
+<div id="cardLogos" class="hidden flex gap-3 mt-2 ml-7 items-center text-2xl">
+  💳 Visa 💳 Mastercard 📱 Apple Pay
+</div>
+
+  </div>
+</div>    <div id="shippingBox" class="mt-3 text-sm text-gray-700"></div>
+
+    <button id="submitOrder" class="w-full bg-[var(--brand-green)] text-white p-4 rounded-xl text-lg font-semibold hover:opacity-90">
+      Rendelés elküldése
+    </button>
+    <p id="orderHint" class="mt-3 text-sm text-gray-600">Tipp: a rendelés Google Űrlapra megy, és onnan email értesítés is beállítható.</p>
+  </section>
+
+  <script>
+    // ===== Google Form bekötés (entry azonosítók rendben) =====
+    const GF = {
+      action: "https://docs.google.com/forms/d/e/1FAIpQLSdYbJwtJvpLwamGwSsiKMHea2r6EJxl0JRzjouJq3TgREyhug/formResponse",
+      entries: {
+        name: "entry.906924899",
+        address: "entry.2111054230", // ide csomagoljuk a csomagpont + kosár + végösszeg adatokat
+        email: "entry.161086459",
+        phone: "entry.1805120343",
+      }
+    };
+
+    function postToGoogleForm(payload){
+      const form = document.getElementById('gfForm');
+      Object.entries(payload).forEach(([k,v])=>{
+        const input = form.querySelector(`[name="${k}"]`);
+        if(input) input.value = v ?? '';
+      });
+      form.submit();
+    }
+
+    // =====================
+    // 1) TERMÉK LISTA
+    // =====================
+    const products = [
+      "Pisztácia pörkölt, sózott",
+      "Kesudió natúr",
+      "Kesudió pörkölt, sózott",
+      "Dió",
+      "Pekándió",
+      "Bundás mogyoró szalsza",
+      "Bundás mogyoró wasabi",
+      "Bundás mogyoró barbecue",
+      "Bundás mogyoró paprika",
+      "Bundás mogyoró tejszínes hagymás",
+      "Bundás mogyoró sajtos",
+      "Aszalt szilva",
+      "Aszalt barack",
+      "Szezámmag",
+      "Diákcsemege",
+      "Hántolt napraforgó",
+      "Földimogyoró natúr",
+      "Földimogyoró sózott",
+      "Mandula egész, hámozott",
+      "Mandula reszelt",
+      "Mandula héjas",
+      "Aszalt mangó",
+      "Kandírozott gyömbér kocka",
+      "Szárított eper",
+      "Aszalt vörösáfonya",
+      "Chia mag",
+      "Héj nélküli tökmag",
+    ];
+
+    // =====================
+    // 2) SZÁRMAZÁS
+    // =====================
+    const origins = {
+      "Pisztácia pörkölt, sózott": "USA",
+      "Kesudió natúr": "Vietnám",
+      "Kesudió pörkölt, sózott": "Vietnám",
+      "Dió": "Lengyel",
+      "Pekándió": "USA",
+      "Bundás mogyoró szalsza": "Litván",
+      "Bundás mogyoró wasabi": "Litván",
+      "Bundás mogyoró barbecue": "Litván",
+      "Bundás mogyoró paprika": "Litván",
+      "Bundás mogyoró tejszínes hagymás": "Litván",
+      "Bundás mogyoró sajtos": "Litván",
+      "Aszalt szilva": "Chile",
+      "Aszalt barack": "Tádzsikisztán",
+      "Szezámmag": "Török",
+      "Diákcsemege": "Lengyel",
+      "Hántolt napraforgó": "Bulgár",
+      "Földimogyoró natúr": "Argentína",
+      "Földimogyoró sózott": "Argentína",
+      "Mandula egész, hámozott": "USA",
+      "Mandula reszelt": "USA",
+      "Mandula héjas": "USA",
+      "Aszalt mangó": "Tájföld",
+      "Kandírozott gyömbér kocka": "Kína",
+      "Szárított eper": "Egyiptom",
+      "Aszalt vörösáfonya": "Kanada",
+      "Chia mag": "Paragvaj",
+      "Héj nélküli tökmag": "Lengyel",
+    };
+
+    // =====================
+    // 3) ÁRAK
+    // =====================
+    const prices = {
+      "Pisztácia pörkölt, sózott": { kgPrice: 6000 },
+      "Kesudió natúr": { kgPrice: 4150 },
+      "Kesudió pörkölt, sózott": { kgPrice: 5500 },
+      "Dió": { kgPrice: 3500 },
+      "Pekándió": { kgPrice: 7700, packPrices: { 500: 4300, 250: 2300 } },
+      "Bundás mogyoró szalsza": { kgPrice: 2700 },
+      "Bundás mogyoró wasabi": { kgPrice: 2700 },
+      "Bundás mogyoró barbecue": { kgPrice: 2700 },
+      "Bundás mogyoró paprika": { kgPrice: 2700 },
+      "Bundás mogyoró tejszínes hagymás": { kgPrice: 2700 },
+      "Bundás mogyoró sajtos": { kgPrice: 2700 },
+      "Aszalt szilva": { kgPrice: 3000, packPrices: { 500: 1750, 250: 900 } },
+      "Aszalt barack": { kgPrice: 5000, packPrices: { 500: 2750, 250: 1500 } },
+      "Szezámmag": { kgPrice: 2000, packPrices: { 500: 1200, 250: 700 } },
+      "Diákcsemege": { kgPrice: 3500 },
+      "Hántolt napraforgó": { kgPrice: 1000, packPrices: { 500: 650, 250: 400 } },
+      "Földimogyoró natúr": { kgPrice: 1800 },
+      "Földimogyoró sózott": { kgPrice: 2000 },
+      "Mandula egész, hámozott": { kgPrice: 5900 },
+      "Mandula reszelt": { kgPrice: 6000, packPrices: { 500: 4000, 250: 3000 } },
+      "Mandula héjas": { kgPrice: 4800 },
+      "Aszalt mangó": { kgPrice: 6500, packPrices: { 500: 3500, 250: 2000 } },
+      "Kandírozott gyömbér kocka": { kgPrice: 3400, packPrices: { 500: 2000, 250: 1200 } },
+      // Szárított eper: nincs kg ár megadva, csak kiszerelés árak (250g és 125g)
+      "Szárított eper": { packPrices: { 250: 6000, 125: 3100 } },
+      "Aszalt vörösáfonya": { kgPrice: 3000, packPrices: { 500: 1650, 250: 900 } },
+      // Chia magnál a 250g árat nem adtad meg -> a rendszer kiszámolja a kg árból
+      "Chia mag": { kgPrice: 1850, packPrices: { 500: 1000 } },
+      "Héj nélküli tökmag": { kgPrice: 3000, packPrices: { 500: 1600, 250: 900 } },
+    };
+
+    // =====================
+    // 4) KISZERELÉS SZABÁLY
+    // =====================
+    const SINGLE_PACK_VALUE = 1000; // gramm
+    const singlePackProducts = new Set([
+      "Pisztácia pörkölt, sózott",
+      "Kesudió natúr",
+      "Kesudió pörkölt, sózott",
+      "Dió",
+      "Bundás mogyoró szalsza",
+      "Bundás mogyoró wasabi",
+      "Bundás mogyoró barbecue",
+      "Bundás mogyoró paprika",
+      "Bundás mogyoró tejszínes hagymás",
+      "Bundás mogyoró sajtos",
+      "Diákcsemege",
+      "Földimogyoró natúr",
+      "Földimogyoró sózott",
+      "Mandula egész, hámozott",
+      "Mandula héjas",
+    ]);
+
+    const defaultPacks = [250, 500, 1000];
+
+    // =====================
+    // 5) SEGÉDEK
+    // =====================
+    function formatFt(n){
+      const x = Math.round(Number(n) || 0);
+      return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function escapeForAttr(str){
+      return String(str).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+    }
+
+    function packLabel(grams){
+      return `${grams} g`;
+    }
+
+    function getAvailablePacks(productName){
+      if(singlePackProducts.has(productName)) return [SINGLE_PACK_VALUE];
+
+      const p = prices[productName];
+      const explicit = p?.packPrices ? Object.keys(p.packPrices).map(Number) : [];
+      const set = new Set([...(explicit.length ? explicit : defaultPacks)]);
+      if(p?.kgPrice) set.add(1000);
+
+      return Array.from(set).sort((a,b)=>a-b);
+    }
+
+    function getPackPrice(productName, grams){
+      const p = prices[productName];
+      if(!p) return null;
+      if(p.packPrices && p.packPrices[grams] != null) return p.packPrices[grams];
+      if(p.kgPrice != null) return Math.round(p.kgPrice * (grams / 1000));
+      return null;
+    }
+
+    function getPaymentMethod(){
+      const el = document.querySelector('input[name="paymentMethod"]:checked');
+      return el ? el.value : 'transfer';
+    }
+
+async function startCardPayment(name,email){
+
+  const payload = {
+    customer:{
+      name:name,
+      email:email
+    },
+    items: cart.map(i=>({
+      product:i.product,
+      grams:i.grams,
+      qty:i.qty,
+      unitAmountFt:i.unitPrice
+    })),
+    shippingFt: calcShipping()
+  };
+
+  const res = await fetch("/.netlify/functions/create-checkout",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify(payload)
+  });
+
+  if(!res.ok){
+    alert("Nem sikerült elindítani a bankkártyás fizetést.");
+    return;
+  }
+
+  const data = await res.json();
+
+  if(data.url){
+    window.location.href = data.url;
+  }else{
+    alert("Stripe hiba.");
+  }
+}
+
+
+// =====================
+// 5/B) TERMÉK KERESŐ
+// =====================
+function filterProducts(query){
+  const q = (query || '').trim().toLowerCase();
+  const cards = document.querySelectorAll('#products [data-product]');
+  cards.forEach(card => {
+    const name = (card.getAttribute('data-product') || '').toLowerCase();
+    const match = !q || name.includes(q);
+    card.classList.toggle('hidden', !match);
+  });
+}
+
+function setupProductSearch(){
+  const input = document.getElementById('searchInput');
+  if(!input) return;
+  input.addEventListener('input', () => filterProducts(input.value));
+}
+
+
+    // =====================
+    // 6) KÉPEK
+    // =====================
+    const DEFAULT_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0%" stop-color="#fff7e6"/>
+            <stop offset="100%" stop-color="#eaf6ea"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#g)"/>
+        <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+          <text x="200" y="150" font-size="18" fill="#7a4b1f" font-weight="700">Nutripont termékfotó</text>
+        </g>
+      </svg>
+    `);
+    window.DEFAULT_IMAGE = DEFAULT_IMAGE;
+
+    // Tipp: ha a képeket egy "images" mappába teszed, akkor működik az images/... útvonal.
+    // Ha inkább a HTML mellé teszed a képeket, akkor legyen pl. "barack.jpg" (images nélkül).
+    const imageMap = {
+      "Pisztácia pörkölt, sózott": "pisztacia.jpg",
+      "Kesudió natúr": "kesudio-natur.jpg",
+      "Kesudió pörkölt, sózott": "kesudio-sos.jpg",
+      
+
+      // Ezeket te most feltöltötted a HTML mellé, ezért root-ra állítom:
+      "Dió": "dio.jpg",
+      "Aszalt barack": "barack.jpg",
+      "Pekándió": "pekandio.jpg",
+      "Bundás mogyoró szalsza": "szalsza.jpg",
+      "Bundás mogyoró wasabi": "wasabi.jpg",
+      "Bundás mogyoró barbecue": "barbecue.jpg",
+      "Bundás mogyoró paprika": "paprika.jpg",
+      "Bundás mogyoró tejszínes hagymás": "hagymas.jpg",
+      "Bundás mogyoró sajtos": "sajtos.jpg",
+      "Aszalt szilva": "szilva.jpg",
+      "Szezámmag": "szezammag.jpg",
+      "Diákcsemege": "diakcsemege.jpg",
+      "Hántolt napraforfó": "napraforgo.jpg",
+      "Hántolt napraforgó": "napraforgo.jpg",
+      "Földimogyoró natúr": "mogyoro-natur.jpg",
+      "Földimogyoró sózott": "mogyoro-sos.jpg",
+      "Mandula egész, hámozott": "mandula-egesz.jpg",
+      "Mandula reszelt": "mandula-reszelt.jpg",
+      "Mandula héjas": "mandula-hejas.jpg",
+      "Aszalt mangó": "aszalt-mango.jpg",
+      "Kandírozott gyömbér kocka": "gyomber.jpg",
+      "Szárított eper": "szaritott-eper.jpg",
+      "Aszalt vörösáfonya": "vorosafonya.jpg",
+      "Chia mag": "chia-mag.jpg",
+      "Héj nélküli tökmag": "tokmag.jpg",
+    };
+
+    function getImageForProduct(name){
+      if(imageMap[name]) return imageMap[name];
+      return `https://source.unsplash.com/400x300/?nuts,${encodeURIComponent(name)}`;
+    }
+
+    // =====================
+    // 7) TERMÉKEK RENDER + DINAMIKUS ÁR
+    // =====================
+    const productContainer = document.getElementById("products");
+
+    function renderProducts(){
+productContainer.innerHTML = "";
+
+      products.forEach(name => {
+        const safeId = `p_${Math.random().toString(16).slice(2)}`;
+        const packs = getAvailablePacks(name);
+        const options = packs.map(g => `<option value="${g}">${packLabel(g)}</option>`).join("");
+
+        const originHtml = origins[name]
+          ? `<p class="text-xs text-gray-500 mt-1">Származási hely: <span class="font-medium">${escapeHtml(origins[name])}</span></p>`
+          : "";
+
+        productContainer.insertAdjacentHTML("beforeend", `
+          <div class="bg-white rounded-2xl shadow-lg p-4 hover:scale-105 transition border border-green-100" data-product="${escapeHtml(name)}">
+            <img src="${getImageForProduct(name)}"
+                 class="rounded-xl mb-3 w-full h-48 object-cover"
+                 alt="${escapeHtml(name)}"
+                 onerror="this.onerror=null; this.src=window.DEFAULT_IMAGE;" />
+
+            <h3 class="font-semibold text-lg text-[var(--brand-brown)]">${escapeHtml(name)}</h3>
+            ${originHtml}
+
+            <div class="mt-2 p-3 rounded-xl bg-green-50/60 border border-green-100">
+              <div class="flex items-baseline justify-between gap-3">
+                <div class="text-sm text-gray-600">Ár</div>
+                <div id="${safeId}_price" class="text-lg font-extrabold text-[var(--brand-brown)]">—</div>
+              </div>
+              <div class="flex items-baseline justify-between gap-3 mt-1">
+                <div class="text-xs text-gray-500">Kg ár (választott kiszerelés)</div>
+                <div id="${safeId}_kg" class="text-sm font-semibold text-gray-700">—</div>
+              </div>
+            </div>
+
+            <label class="block text-sm mt-3 text-gray-600">Kiszerelés</label>
+            <select id="${safeId}_pack" class="border p-2 rounded w-full mt-1">${options}</select>
+
+            <label class="block text-sm mt-2 text-gray-600">Mennyiség</label>
+            <input id="${safeId}_qty" type="number" min="1" value="1" class="border p-2 rounded w-full mt-1" />
+
+            <button class="mt-3 w-full bg-[var(--brand-green)] text-white p-2 rounded-lg hover:opacity-90"
+              onclick="handleAddToCart('${escapeForAttr(name)}','${safeId}')">
+              Kosárba
+            </button>
+          </div>
+        `);
+
+        updatePriceUI(name, safeId);
+        document.getElementById(`${safeId}_pack`).addEventListener("change", () => updatePriceUI(name, safeId));
+      });
+    }
+
+    function updatePriceUI(productName, safeId){
+      const grams = parseInt(document.getElementById(`${safeId}_pack`).value, 10);
+      const packPrice = getPackPrice(productName, grams);
+
+      const effectiveKg = (packPrice != null && grams > 0)
+        ? Math.round(packPrice * 1000 / grams)
+        : (prices[productName]?.kgPrice ?? null);
+
+      document.getElementById(`${safeId}_price`).textContent = packPrice != null ? formatFt(packPrice) : "—";
+      document.getElementById(`${safeId}_kg`).textContent = effectiveKg != null ? `${formatFt(effectiveKg)} / kg` : "—";
+    }
+
+    // =====================
+    // 8) KOSÁR + SZÁLLÍTÁS
+    // =====================
+    let cart = [];
+    let cartId = 1;
+
+    function handleAddToCart(productName, safeId){
+      const grams = parseInt(document.getElementById(`${safeId}_pack`).value, 10);
+      const qty = parseInt(document.getElementById(`${safeId}_qty`).value || '1', 10);
+      addToCart(productName, grams, qty);
+    }
+
+    function addToCart(product, grams, qty){
+      const q = Number.isFinite(qty) && qty > 0 ? qty : 1;
+      const unitPrice = getPackPrice(product, grams);
+      const lineTotal = (unitPrice != null) ? unitPrice * q : null;
+
+      cart.push({ id: cartId++, product, grams, qty: q, unitPrice, lineTotal });
+      renderCart();
+      updateShippingUI();
+      openCartDrawer();
+    }
+
+    function removeFromCart(id){
+      cart = cart.filter(x => x.id !== id);
+      renderCart();
+      updateShippingUI();
+    }
+
+    function clearCart(){
+      cart = [];
+      renderCart();
+      updateShippingUI();
+    }
+
+    function cartTotal(){
+      return cart.reduce((sum, i) => sum + (i.lineTotal ?? 0), 0);
+    }
+
+    function cartWeightKg(){
+      const grams = cart.reduce((sum,i)=> sum + (i.grams * i.qty), 0);
+      return grams / 1000;
+    }
+
+    function calcShipping(){
+      const w = cartWeightKg();
+      const cod = (getPaymentMethod()==='cod');
+      const card = (getPaymentMethod()==='card');
+      if(w <= 0) return 0;
+      if(w < 5) return cod ? 1950 : 1350;
+      if(w < 10) return cod ? 3050 : 2350;
+      return 0;
+    }
+
+    function orderTotal(){
+      return cartTotal() + calcShipping();
+    }
+
+    function updateShippingUI(){
+      const box = document.getElementById('shippingBox');
+      if(!box) return;
+      if(cart.length===0){ box.textContent=''; return; }
+      const w = cartWeightKg();
+      const ship = calcShipping();
+      const cod = (getPaymentMethod()==='cod');
+      const card = (getPaymentMethod()==='card');
+      const mode = cod ? 'Utánvéttel' : 'Előre fizetéssel';
+      box.textContent = `Szállítás (${mode}, ~${w.toFixed(2)} kg): ${ship ? formatFt(ship) : 'Ingyenes'}`;
+    }
+
+    function updateCartFab(){
+      const count = cart.reduce((s,i)=>s + (i.qty||0), 0);
+      const fabCount = document.getElementById('cartFabCount');
+      const fabTotal = document.getElementById('cartFabTotal');
+      if(fabCount) fabCount.textContent = String(count);
+      if(fabTotal) fabTotal.textContent = formatFt(orderTotal());
+    }
+
+    function openCartDrawer(){
+      const drawer = document.getElementById('cartDrawer');
+      const overlay = document.getElementById('cartOverlay');
+      if(drawer) drawer.classList.remove('translate-x-full');
+      if(overlay) overlay.classList.remove('hidden');
+    }
+
+    function closeCartDrawer(){
+      const drawer = document.getElementById('cartDrawer');
+      const overlay = document.getElementById('cartOverlay');
+      if(drawer) drawer.classList.add('translate-x-full');
+      if(overlay) overlay.classList.add('hidden');
+    }
+
+    function renderCart(){
+      // LENTI kosár
+      const cartDiv = document.getElementById("cart");
+      // OLDALSÓ kosár
+      const drawerBody = document.getElementById('cartDrawerBody');
+      const drawerSub = document.getElementById('cartDrawerSub');
+      const drawerShip = document.getElementById('cartDrawerShip');
+      const drawerTotal = document.getElementById('cartDrawerTotal');
+
+      if(cart.length === 0){
+        if(cartDiv) cartDiv.innerHTML = "A kosár üres.";
+        if(drawerBody) drawerBody.innerHTML = "A kosár üres.";
+        if(drawerSub) drawerSub.textContent = "A kosár üres.";
+        if(drawerShip) drawerShip.textContent = "—";
+        if(drawerTotal) drawerTotal.textContent = formatFt(0);
+        updateCartFab();
+        return;
+      }
+
+      const rows = cart.map(item => {
+        const unit = item.unitPrice != null ? formatFt(item.unitPrice) : "—";
+        const total = item.lineTotal != null ? formatFt(item.lineTotal) : "—";
+        return `
+          <div class="flex items-start justify-between gap-3 py-3 border-b">
+            <div>
+              <div class="font-semibold">${escapeHtml(item.product)}</div>
+              <div class="text-sm text-gray-600">${item.grams} g • ${item.qty} db</div>
+              <div class="text-sm text-gray-700 mt-1">Egységár: <span class="font-semibold">${unit}</span> • Sorösszeg: <span class="font-semibold">${total}</span></div>
+            </div>
+            <button class="text-red-600 font-semibold hover:underline" onclick="removeFromCart(${item.id})">Törlés</button>
+          </div>
+        `;
+      }).join("");
+
+      const shipTxt = calcShipping()? formatFt(calcShipping()): 'Ingyenes';
+
+      const mainHtml = `
+        <div class="space-y-1">${rows}</div>
+        <div class="mt-4 flex items-center justify-between">
+          <button class="text-gray-700 hover:underline" onclick="clearCart()">Kosár ürítése</button>
+          <div class="text-right">
+            <div class="text-sm text-gray-600">Tételek: <span class="font-semibold">${cart.length}</span></div>
+            <div class="text-sm text-gray-700">Szállítás: <span class="font-semibold">${shipTxt}</span></div>
+            <div class="text-lg font-extrabold text-[var(--brand-brown)]">Fizetendő összesen: ${formatFt(orderTotal())}</div>
+          </div>
+        </div>
+      `;
+
+      if(cartDiv) cartDiv.innerHTML = mainHtml;
+
+      if(drawerBody) drawerBody.innerHTML = `
+        <div class="space-y-1">${rows}</div>
+        <div class="mt-3 flex items-center justify-between">
+          <button class="text-gray-700 hover:underline" onclick="clearCart()">Kosár ürítése</button>
+          <span class="text-xs text-gray-500">Összsúly: ~${cartWeightKg().toFixed(2)} kg</span>
+        </div>
+      `;
+      if(drawerSub) drawerSub.textContent = `${cart.length} tétel a kosárban`;
+      if(drawerShip) drawerShip.textContent = shipTxt;
+      if(drawerTotal) drawerTotal.textContent = formatFt(orderTotal());
+
+      updateCartFab();
+    }
+
+    // =====================
+    // 9) CSOMAGPONT TÉRKÉP LINK
+    // =====================
+    function carrierLabel(v){
+      switch(v){
+        case 'packeta': return 'Packeta / Z-Box';
+        case 'foxpost': return 'FOXPOST';
+        case 'gls': return 'GLS';
+        case 'mpl': return 'MPL';
+        default: return 'Más';
+      }
+    }
+
+    function updateMapLink(){
+      const carrier = document.getElementById('carrier')?.value || 'packeta';
+      const link = document.getElementById('mapLink');
+      if(!link) return;
+
+      const urls = {
+        packeta: 'https://www.packeta.hu/atvevohelyek',
+        foxpost: 'https://foxpost.hu/csomagautomatak',
+        gls: 'https://gls-group.com/HU/hu/csomagpontok/',
+        mpl: 'https://www.posta.hu/ugyfelszolgalat/posta_kereso',
+        other: 'https://www.google.com/maps',
+      };
+
+      const url = urls[carrier] || urls.other;
+      link.href = url;
+      link.textContent = `${carrierLabel(carrier)} térkép megnyitása`;
+    }
+
+    function updateDeliveryUI(){
+      const hint = document.getElementById('deliveryHint');
+      const cod = (getPaymentMethod()==='cod');
+      const card = (getPaymentMethod()==='card');
+      updateMapLink();
+      if(!hint) return;
+      hint.textContent = cod ? 'Megjegyzés: Automatánál általában kártyás fizetés van. Ha készpénzzel fizetnél, válassz átvételi pontot (bolt/pult).' : '';
+    }
+
+    document.addEventListener('change', (e) => {
+      if(!e.target) return;
+      if(e.target.id === 'carrier' || e.target.name === 'paymentMethod'){
+        updateDeliveryUI();
+        updateShippingUI();
+        renderCart();
+      }
+    });
+
+    // =====================
+    // 10) ELŐRE UTALÁS MODAL (PRO)
+    // =====================
+    const TRANSFER_BENEFICIARY = "Nutripont";
+    const TRANSFER_ACCOUNT = "11734190-25838228-00000000";
+
+    function closeTransferModal(){
+      const m = document.getElementById('transferModal');
+      if(m) m.remove();
+    }
+
+    async function copyToClipboard(text){
+      try{ await navigator.clipboard.writeText(text); return true; }
+      catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        let ok = false;
+        try{ ok = document.execCommand('copy'); }catch(_){ ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    function showTransferModal({customerName, amountFt}){
+      closeTransferModal();
+      const amountText = formatFt(amountFt);
+      const noteText = `${customerName} - Nutripont rendelés`;
+
+      const overlay = document.createElement('div');
+      overlay.id = 'transferModal';
+      overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4';
+      overlay.innerHTML = `
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-green-100 overflow-hidden">
+          <div class="px-5 py-4 bg-green-50/70 border-b border-green-100">
+            <div class="text-xl font-extrabold text-[var(--brand-brown)]">Köszönjük a rendelést!</div>
+            <div class="text-sm text-gray-600 mt-1">Előre utalás kiválasztva – itt vannak az utalási adatok.</div>
+          </div>
+          <div class="p-5 space-y-3">
+            <div class="rounded-xl border border-gray-200 p-4">
+              <div>
+                <div class="text-xs text-gray-500">Kedvezményezett</div>
+                <div class="font-semibold">${TRANSFER_BENEFICIARY}</div>
+              </div>
+
+              <div class="mt-3 flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs text-gray-500">Bankszámlaszám</div>
+                  <div class="font-semibold">${TRANSFER_ACCOUNT}</div>
+                </div>
+                <button id="copyAcc" class="shrink-0 px-3 py-2 rounded-lg border border-green-200 bg-green-50 hover:bg-green-100 text-sm font-semibold">Másolás</button>
+              </div>
+
+              <div class="mt-3">
+                <div class="text-xs text-gray-500">Fizetendő összeg</div>
+                <div class="font-extrabold text-[var(--brand-brown)]">${amountText}</div>
+              </div>
+
+              <div class="mt-4 pt-4 border-t border-gray-200 flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs text-gray-500">Közlemény</div>
+                  <div class="font-semibold">${noteText}</div>
+                </div>
+                <button id="copyNote" class="shrink-0 px-3 py-2 rounded-lg border border-green-200 bg-green-50 hover:bg-green-100 text-sm font-semibold">Másolás</button>
+              </div>
+            </div>
+
+            <div class="text-sm text-gray-600">A csomagot az utalás beérkezése után adjuk fel.</div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+              <button id="closeModal" class="w-full sm:w-auto px-4 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 font-semibold">Vissza a boltba</button>
+              <a href="#cart" id="goCart" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-[var(--brand-green)] text-white font-semibold text-center hover:opacity-90">Kosár megtekintése</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeTransferModal(); });
+      document.body.appendChild(overlay);
+
+      const copyAccBtn = document.getElementById('copyAcc');
+      const copyNoteBtn = document.getElementById('copyNote');
+      const closeBtn = document.getElementById('closeModal');
+      const goCart = document.getElementById('goCart');
+
+      copyAccBtn.addEventListener('click', async ()=>{
+        const ok = await copyToClipboard(TRANSFER_ACCOUNT);
+        copyAccBtn.textContent = ok ? 'Másolva ✅' : 'Nem sikerült';
+        setTimeout(()=> copyAccBtn.textContent='Másolás', 1500);
+      });
+
+      copyNoteBtn.addEventListener('click', async ()=>{
+        const ok = await copyToClipboard(noteText);
+        copyNoteBtn.textContent = ok ? 'Másolva ✅' : 'Nem sikerült';
+        setTimeout(()=> copyNoteBtn.textContent='Másolás', 1500);
+      });
+
+      closeBtn.addEventListener('click', ()=> closeTransferModal());
+      goCart.addEventListener('click', ()=> closeTransferModal());
+    }
+
+    // =====================
+    // 11) RENDELÉS GOMB (GOOGLE FORM)
+    // =====================
+    document.getElementById("submitOrder").addEventListener("click", () => {
+      if(cart.length === 0){
+        alert("A kosár üres. Tegyél bele legalább 1 terméket!");
+        return;
+      }
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const note = document.getElementById("address").value.trim();
+
+      const carrier = document.getElementById('carrier')?.value || 'packeta';
+      const pickupPoint = document.getElementById('pickupPoint')?.value.trim() || '';
+      const pickupPointAddress = document.getElementById('pickupPointAddress')?.value.trim() || '';
+
+      if(!name || !email || !phone){
+        alert("Kérlek add meg a nevet, email címet és telefonszámot!");
+        return;
+      }
+
+      if(!pickupPoint){
+        alert("Kérlek válassz csomagpontot: nyisd meg a térképet, majd írd be a csomagpont nevét/azonosítóját!");
+        return;
+      }
+
+      const cod = (getPaymentMethod()==='cod');
+      const card = (getPaymentMethod()==='card');
+
+      const summary = cart.map(i => `${i.product} – ${i.grams} g – ${i.qty} db – ${formatFt(i.lineTotal ?? 0)}`).join("\n");
+      const shipTxt = calcShipping()? formatFt(calcShipping()): 'Ingyenes';
+      const payTxt = cod ? 'Utánvét' : 'Előre utalás';
+
+      const deliveryTxt = `Átvétel: Csomagpont / automata (${carrierLabel(carrier)})\nCsomagpont: ${pickupPoint}${pickupPointAddress ? `\nCím: ${pickupPointAddress}` : ''}`;
+      const totalTxt = `Szállítás: ${shipTxt}\nFizetés: ${payTxt}\nVégösszeg: ${formatFt(orderTotal())}`;
+
+      const fullAddressBlock = [
+        deliveryTxt,
+        totalTxt,
+        note ? `Megjegyzés: ${note}` : '',
+        '',
+        '--- KOSÁR ---',
+        ...summary.split('\n')
+      ].filter(Boolean).join('\n');
+
+      postToGoogleForm({
+        [GF.entries.name]: name,
+        [GF.entries.email]: email,
+        [GF.entries.phone]: phone,
+        [GF.entries.address]: fullAddressBlock,
+      });
+
+      if(card){
+        startCardPayment(name,email);
+        return;
+      }
+
+      if(!cod){
+        showTransferModal({ customerName: name, amountFt: orderTotal() });
+      }else{
+        alert("Köszönjük a rendelést! Hamarosan felvesszük veled a kapcsolatot.");
+      }
+
+      clearCart();
+    });
+
+    // =====================
+// 12) INIT
+// =====================
+renderProducts();
+setupProductSearch();
+renderCart();
+updateDeliveryUI();
+updateShippingUI();
+
+document.querySelectorAll('input[name="paymentMethod"]').forEach(radio=>{
+  radio.addEventListener("change",()=>{
+
+    const logos=document.getElementById("cardLogos");
+
+    if(document.getElementById("cardPayment").checked){
+      logos.classList.remove("hidden");
+    }else{
+      logos.classList.add("hidden");
+    }
+
+  });
+});
+
+// Oldalsó kosár események
+document.getElementById('cartFab')?.addEventListener('click', openCartDrawer);
+document.getElementById('closeCartDrawer')?.addEventListener('click', closeCartDrawer);
+document.getElementById('cartOverlay')?.addEventListener('click', closeCartDrawer);
+document.getElementById('goToCheckout')?.addEventListener('click', ()=>{
+  closeCartDrawer();
+  document.getElementById('submitOrder')?.scrollIntoView({behavior:'smooth', block:'start'});
+});
+  
+    // =====================
+    // 13) CSOMAGPONT KIVÁLASZTÓ GOMB (TÉRKÉP MEGNYITÁS)
+    // =====================
+    document.getElementById("openPointSelector")?.addEventListener("click", () => {
+      const carrier = document.getElementById("carrier")?.value || "packeta";
+
+      const urls = {
+        packeta: "https://www.packeta.hu/atvevohelyek",
+        foxpost: "https://foxpost.hu/csomagautomatak",
+        gls: "https://gls-group.com/HU/hu/csomagpontok/",
+        mpl: "https://www.posta.hu/ugyfelszolgalat/posta_kereso",
+        other: "https://www.google.com/maps"
+      };
+
+      const url = urls[carrier] || urls.other;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+      alert("Nyisd meg a térképet, válaszd ki a csomagpontot, majd írd be ide a csomagpont nevét/azonosítóját.");
+    });
+
+  </script>
+
+  <!-- Rejtett Google Form beküldő -->
+  <iframe name="gfHiddenFrame" style="display:none"></iframe>
+  <form id="gfForm" action="https://docs.google.com/forms/d/e/1FAIpQLSdYbJwtJvpLwamGwSsiKMHea2r6EJxl0JRzjouJq3TgREyhug/formResponse" method="POST" target="gfHiddenFrame" style="display:none">
+    <input name="entry.906924899" />
+    <textarea name="entry.2111054230"></textarea>
+    <input name="entry.161086459" />
+    <input name="entry.1805120343" />
+  </form>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "nutripont",
+  "private": true,
+  "dependencies": {
+    "stripe": "^16.0.0"
+  }
+}
